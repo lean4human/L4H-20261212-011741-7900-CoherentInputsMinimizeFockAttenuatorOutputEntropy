@@ -1,0 +1,113 @@
+{
+  "clauses": [
+    {
+      "excerpt": "For every transmittance $\\eta\\in[0,1]$ and every photon number $n\\in\\mathbb{N}_0$, does there exist a coherent amplitude $\\alpha\\in\\mathbb{C}$ such that the coherent input $|\\alpha\\rangle\\langle\\alpha|$ attains the minimum output von Neumann entropy of the Fock attenuator $\\mathcal{M}_{\\eta,n}$? The same amplitude must satisfy the inequality below for every density operator $\\rho$ on the full single-mode Fock space.",
+      "id": "channel-parameters",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (η : ℝ) (_ : η ∈ Set.Icc (0 : ℝ) 1),\n    ∃ U : FockAttenuator.TwoModeSpace ≃ₗᵢ[ℂ] FockAttenuator.TwoModeSpace,\n      FockAttenuator.IsBeamSplitter η U ∧\n        ∀ n : ℕ, ∃ α : ℂ,\n          ∀ ρ : FockAttenuator.Operator, FockAttenuator.IsDensity ρ →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The single-mode Fock space is $\\mathcal{H}=\\ell^2(\\mathbb{N}_0;\\mathbb{C})$, with number basis $\\{|k\\rangle\\}_{k\\ge 0}$. Let $U_\\eta$ be the two-mode beam splitter with signal transmittance $\\eta$. The environment input is the pure number state $|n\\rangle\\langle n|$. The partial trace $\\operatorname{Tr}_2$ discards the second output mode.",
+      "id": "beam-splitter-and-fock-space",
+      "lean_fragment": "noncomputable abbrev FockAttenuator.FockSpace := lp (fun _ : ℕ => ℂ) 2\nnoncomputable abbrev FockAttenuator.TwoModeSpace := lp (fun _ : ℕ => FockAttenuator.FockSpace) 2\nabbrev FockAttenuator.Operator :=\n  FockAttenuator.FockSpace →L[ℂ] FockAttenuator.FockSpace\n\nnoncomputable def FockAttenuator.fock (n : ℕ) : FockAttenuator.FockSpace :=\n  lp.single 2 n 1\n\n/-- The outer coordinate of the two-mode space is the environment mode. -/\nnoncomputable def FockAttenuator.tensor\n    (v w : FockAttenuator.FockSpace) : FockAttenuator.TwoModeSpace := by\n  exact ⟨fun n => w n • v, by\n    apply memℓp_gen\n    simp only [ENNReal.toReal_ofNat, Real.rpow_two]\n    have hs := lp.hasSum_norm (p := (2 : ℝ≥0∞)) (by norm_num) w\n    simp only [ENNReal.toReal_ofNat, Real.rpow_two] at hs\n    exact (hs.summable.mul_right (‖v‖ ^ 2)).congr (fun n => by rw [norm_smul, mul_pow])⟩\n\nnoncomputable def FockAttenuator.fockPair (m n : ℕ) : FockAttenuator.TwoModeSpace :=\n  FockAttenuator.tensor (FockAttenuator.fock m) (FockAttenuator.fock n)\n\n/-- Occupation expansion for the beam splitter in Figure Two. -/\nnoncomputable def FockAttenuator.fockExpansion\n    (t r : ℝ) (m n : ℕ) : FockAttenuator.TwoModeSpace :=\n  ∑ i : Fin (m + 1), ∑ j : Fin (n + 1),\n    (((m.choose i : ℝ) * (n.choose j : ℝ) * t ^ (i : ℕ) * (-r) ^ (m - i) *\n        r ^ (j : ℕ) * t ^ (n - j) *\n        Real.sqrt ((i + j : ℕ).factorial : ℝ) *\n        Real.sqrt ((m - i + (n - j) : ℕ).factorial : ℝ) /\n        (Real.sqrt (m.factorial : ℝ) * Real.sqrt (n.factorial : ℝ))) : ℂ) •\n      FockAttenuator.fockPair (i + j) (m - i + (n - j))\n\n/-- The action on every occupation pair characterizes the beam splitter on the full space. -/\ndef FockAttenuator.IsBeamSplitter (η : ℝ)\n    (U : FockAttenuator.TwoModeSpace ≃ₗᵢ[ℂ] FockAttenuator.TwoModeSpace) : Prop :=\n  ∀ m n : ℕ, U (FockAttenuator.fockPair m n) =\n    FockAttenuator.fockExpansion (Real.sqrt η) (Real.sqrt (1 - η)) m n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A density operator is a positive trace-class operator of trace one. The input ranges over all such operators, with arbitrary photon-number support and no energy constraint. $S(\\sigma)=-\\operatorname{Tr}(\\sigma\\log\\sigma)$ is the von Neumann entropy, with $0\\log 0=0$ and with $+\\infty$ allowed.",
+      "id": "density-domain",
+      "lean_fragment": "def FockAttenuator.IsDensity (ρ : FockAttenuator.Operator) : Prop :=\n  ρ.IsPositive ∧\n    HasSum (fun n => (inner ℂ (FockAttenuator.fock n) (ρ (FockAttenuator.fock n))).re) 1",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$\\mathcal{M}_{\\eta,n}(\\rho)=\\operatorname{Tr}_2\\!\\left[U_\\eta\\bigl(\\rho\\otimes |n\\rangle\\langle n|\\bigr)U_\\eta^{\\dagger}\\right].$$",
+      "id": "pure-environment-partial-trace",
+      "lean_fragment": "  let outputColumn (q : ℕ × ℕ) : FockAttenuator.FockSpace :=\n    (U (FockAttenuator.tensor (CFC.sqrt ρ (FockAttenuator.fock q.1))\n      (FockAttenuator.fock n))) q.2\n  exact ∑' q, InnerProductSpace.rankOne ℂ (outputColumn q) (outputColumn q)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The coherent vector is given by the following series.\n\n$$|\\alpha\\rangle=e^{-|\\alpha|^2/2}\\sum_{k=0}^{\\infty}\\frac{\\alpha^k}{\\sqrt{k!}}|k\\rangle.$$",
+      "id": "coherent-input",
+      "lean_fragment": "noncomputable def FockAttenuator.coherentCoeff (α : ℂ) (n : ℕ) : ℂ :=\n  (Real.exp (-‖α‖ ^ 2 / 2) : ℂ) * α ^ n / (Real.sqrt (n.factorial : ℝ) : ℂ)\n\nnoncomputable def FockAttenuator.coherent (α : ℂ) : FockAttenuator.FockSpace := by\n  have hnorm (n : ℕ) :\n      ‖FockAttenuator.coherentCoeff α n‖ ^ 2 =\n        Real.exp (-‖α‖ ^ 2 / 2) ^ 2 * (‖α‖ ^ 2) ^ n / (n.factorial : ℝ) := by\n    rw [FockAttenuator.coherentCoeff, norm_div, norm_mul, norm_pow]\n    simp only [Complex.norm_real, Real.norm_eq_abs, Real.abs_exp,\n      abs_of_nonneg (Real.sqrt_nonneg _), div_pow, mul_pow,\n      Real.sq_sqrt (Nat.cast_nonneg n.factorial), pow_right_comm ‖α‖ n 2]\n  have hseries : HasSum (fun n : ℕ => (‖α‖ ^ 2) ^ n / (n.factorial : ℝ))\n      (Real.exp (‖α‖ ^ 2)) := by\n    simpa only [Real.exp_eq_exp_ℝ] using (NormedSpace.expSeries_div_hasSum_exp (‖α‖ ^ 2))\n  have hs := hseries.mul_left (Real.exp (-‖α‖ ^ 2 / 2) ^ 2)\n  have he : Real.exp (-‖α‖ ^ 2 / 2) ^ 2 * Real.exp (‖α‖ ^ 2) = 1 := by\n    rw [sq, ← Real.exp_add, ← Real.exp_add]\n    ring_nf\n    exact Real.exp_zero\n  have hsum : HasSum (fun n : ℕ => ‖FockAttenuator.coherentCoeff α n‖ ^ 2) 1 := by\n    have hs' : HasSum (fun n : ℕ => ‖FockAttenuator.coherentCoeff α n‖ ^ 2)\n        (Real.exp (-‖α‖ ^ 2 / 2) ^ 2 * Real.exp (‖α‖ ^ 2)) :=\n      HasSum.congr_fun hs (fun n => by rw [hnorm]; ring)\n    rwa [he] at hs'\n  exact ⟨FockAttenuator.coherentCoeff α, memℓp_gen (by\n    simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hsum.summable)⟩\n\nnoncomputable def FockAttenuator.coherentOperator (α : ℂ) : FockAttenuator.Operator :=\n  InnerProductSpace.rankOne ℂ (FockAttenuator.coherent α) (FockAttenuator.coherent α)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A density operator is a positive trace-class operator of trace one. The input ranges over all such operators, with arbitrary photon-number support and no energy constraint. $S(\\sigma)=-\\operatorname{Tr}(\\sigma\\log\\sigma)$ is the von Neumann entropy, with $0\\log 0=0$ and with $+\\infty$ allowed.",
+      "id": "extended-output-entropy",
+      "lean_fragment": "/-- Extended output entropy as the infimum of diagonal entropies over complete orthonormal bases. -/\nnoncomputable def FockAttenuator.entropy (T : FockAttenuator.Operator) : ℝ≥0∞ :=\n  ⨅ b : HilbertBasis ℕ ℂ FockAttenuator.FockSpace,\n    ∑' n : ℕ, ENNReal.ofReal (Real.negMulLog ((inner ℂ (b n) (T (b n))).re))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$S\\!\\left(\\mathcal{M}_{\\eta,n}(|\\alpha\\rangle\\langle\\alpha|)\\right)\\le S\\!\\left(\\mathcal{M}_{\\eta,n}(\\rho)\\right).$$",
+      "id": "minimum-output-inequality",
+      "lean_fragment": "        ∀ n : ℕ, ∃ α : ℂ,\n          ∀ ρ : FockAttenuator.Operator, FockAttenuator.IsDensity ρ →\n            FockAttenuator.entropy\n                (FockAttenuator.output U n (FockAttenuator.coherentOperator α)) ≤\n              FockAttenuator.entropy (FockAttenuator.output U n ρ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a6910157231833bc6280104cc84b3ce8a6638128",
+  "reading": {
+    "en": {
+      "contribution": "The target states the authors’ pure environment conjecture for every transmittance and every photon number. It expresses the channel on the complete Fock space using the beam splitter and a partial trace, and compares one coherent input with every density input using extended entropy.",
+      "credit": "Zacharie Van Herstraeten, Saikat Guha, and Nicolas J. Cerf posed Conjecture One in Section Four, subsection B of the second arXiv version. They give numerical evidence, prove the vacuum environment case, and compute equal output entropies for the vacuum and one photon inputs in the balanced one photon environment.",
+      "motivation": "Determining whether coherent inputs minimize the output entropy would allow the minimum for a pure number state environment to be evaluated from the vacuum output. The paper uses that value to determine the width of its classical capacity bounds for Fock attenuators.",
+      "statement": "For every transmittance $\\eta\\in[0,1]$ and every photon number $n\\in\\mathbb{N}_0$, does there exist a coherent amplitude $\\alpha\\in\\mathbb{C}$ such that the coherent input $|\\alpha\\rangle\\langle\\alpha|$ attains the minimum output von Neumann entropy of the Fock attenuator $\\mathcal{M}_{\\eta,n}$? The same amplitude must satisfy the inequality below for every density operator $\\rho$ on the full single-mode Fock space.\n\n$$S\\!\\left(\\mathcal{M}_{\\eta,n}(|\\alpha\\rangle\\langle\\alpha|)\\right)\\le S\\!\\left(\\mathcal{M}_{\\eta,n}(\\rho)\\right).$$",
+      "title": "Van Herstraeten–Guha–Cerf Conjecture One on coherent minimizers for Fock attenuators"
+    },
+    "zh": {
+      "contribution": "冻结目标覆盖每个透射率和每个纯环境光子数，在完整 Fock 空间中用分束器与偏迹表达信道，逐信道比较一个相干输入与所有密度输入的扩展输出熵。",
+      "credit": "Zacharie Van Herstraeten、Saikat Guha 与 Nicolas J. Cerf 在预印本第二版第四节 B 小节提出猜想一。作者给出数值证据，证明真空环境情形，并算出平衡单光子环境下真空输入和单光子输入的输出熵相等。",
+      "motivation": "若相干输入达到最小输出熵，纯光子数态环境下的最小值便可由真空输入的输出求得。论文用这个值确定 Fock 衰减器经典容量上下界之差。",
+      "statement": "对每个透射率 $\\eta\\in[0,1]$ 和每个光子数 $n\\in\\mathbb{N}_0$，是否存在一个相干振幅 $\\alpha\\in\\mathbb{C}$，使相干输入 $|\\alpha\\rangle\\langle\\alpha|$ 达到 Fock 衰减器 $\\mathcal{M}_{\\eta,n}$ 的最小输出冯诺依曼熵？同一个振幅须对完整单模 Fock 空间上的每个密度算符 $\\rho$ 满足下列不等式。\n\n$$S\\!\\left(\\mathcal{M}_{\\eta,n}(|\\alpha\\rangle\\langle\\alpha|)\\right)\\le S\\!\\left(\\mathcal{M}_{\\eta,n}(\\rho)\\right).$$",
+      "title": "Van Herstraeten–Guha–Cerf 关于 Fock 衰减器最小输出熵的猜想一"
+    }
+  },
+  "repository": "lean4human/L4H-20261212-011741-7900-CoherentInputsMinimizeFockAttenuatorOutputEntropy",
+  "review_scope": {
+    "boundary_cases": "At zero transmission every output is the pure environment. At full transmission coherent inputs are pure outputs. The source also settles the vacuum environment case for every transmittance.",
+    "correspondence": {
+      "conclusion": "For each channel there exists a complex coherent amplitude whose output entropy is at most the output entropy of each density input.",
+      "correspondence": "The frozen occupation action fixes the physical beam splitter. The square root column sum constructs the partial trace, and the complete basis infimum gives the spectral entropy on density outputs.",
+      "definitions": "Use the full one mode Fock space, the two mode beam splitter in Figure Two, the pure environment channel in Equation Forty-Five, normalized coherent projectors, and extended von Neumann entropy.",
+      "hypotheses": "Transmittance ranges over the closed unit interval. The environment is the pure number state of any nonnegative occupation. Competitors are all positive trace class inputs of trace one.",
+      "reviewer": "site-review-WCIBXakp1q3fuH6GoD5wmhGTZC0fwsMhdQqvKWzsU4o",
+      "scope": "The claim covers pure Fock environments on the completed space, including vacuum and the interval endpoints. The appendix cutoff applies to the numerical experiment. The mixed environment refutation answers Conjecture Two.",
+      "source_statement": "Conjecture One on page eleven of the second arXiv version asks whether coherent states attain minimum output entropy for every Fock attenuator."
+    },
+    "dependencies": "The source correspondence uses Figure Two and Equations Twenty, Forty-Four and Forty-Five, the trace description for positive operators, and the spectral and basis identities for entropy. Target elaboration is assigned to the server and topic CI.",
+    "domains": "The indices are natural numbers including zero. Transmittance is real, amplitudes are complex, and the input operators act on the full complex square summable number space.",
+    "nonvacuity": "The two mode rotation has a unitary action on Fock space, vacuum supplies an admissible input, and the chosen coherent projector is an admissible state that can attain the asserted bound.",
+    "preparer": "site-publication-a6910157231833bc6280104cc84b3ce8a6638128",
+    "reviewer": "site-review-WCIBXakp1q3fuH6GoD5wmhGTZC0fwsMhdQqvKWzsU4o",
+    "source_sha256": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0",
+    "target_digest": "0a36ee68374c4154c08b585a459c47da5ef1913c27d3a3dc843b8ffd81c71988"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Zacharie Van Herstraeten",
+      "Saikat Guha",
+      "Nicolas J. Cerf"
+    ],
+    "locator": "Section Four, subsection B, Conjecture One, page eleven. Equation Forty-Five defines the channel.",
+    "path": "README.md",
+    "prior_credit": "Zacharie Van Herstraeten, Saikat Guha, and Nicolas J. Cerf posed the conjecture and reported numerical evidence. They established the vacuum-environment case and computed equal output entropies for vacuum and one-photon inputs at the balanced one-photon setting.",
+    "revision": "a6910157231833bc6280104cc84b3ce8a6638128",
+    "sha256": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0"
+  },
+  "source_digest": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0",
+  "sources": {
+    "README.md": {
+      "sha256": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators InnerProductSpace ENNReal NNReal ComplexOrder\n\nnoncomputable abbrev FockAttenuator.FockSpace := lp (fun _ : ℕ => ℂ) 2\nnoncomputable abbrev FockAttenuator.TwoModeSpace := lp (fun _ : ℕ => FockAttenuator.FockSpace) 2\nabbrev FockAttenuator.Operator :=\n  FockAttenuator.FockSpace →L[ℂ] FockAttenuator.FockSpace\n\nnoncomputable def FockAttenuator.fock (n : ℕ) : FockAttenuator.FockSpace :=\n  lp.single 2 n 1\n\n/-- The outer coordinate of the two-mode space is the environment mode. -/\nnoncomputable def FockAttenuator.tensor\n    (v w : FockAttenuator.FockSpace) : FockAttenuator.TwoModeSpace := by\n  exact ⟨fun n => w n • v, by\n    apply memℓp_gen\n    simp only [ENNReal.toReal_ofNat, Real.rpow_two]\n    have hs := lp.hasSum_norm (p := (2 : ℝ≥0∞)) (by norm_num) w\n    simp only [ENNReal.toReal_ofNat, Real.rpow_two] at hs\n    exact (hs.summable.mul_right (‖v‖ ^ 2)).congr (fun n => by rw [norm_smul, mul_pow])⟩\n\nnoncomputable def FockAttenuator.fockPair (m n : ℕ) : FockAttenuator.TwoModeSpace :=\n  FockAttenuator.tensor (FockAttenuator.fock m) (FockAttenuator.fock n)\n\n/-- Occupation expansion for the beam splitter in Figure Two. -/\nnoncomputable def FockAttenuator.fockExpansion\n    (t r : ℝ) (m n : ℕ) : FockAttenuator.TwoModeSpace :=\n  ∑ i : Fin (m + 1), ∑ j : Fin (n + 1),\n    (((m.choose i : ℝ) * (n.choose j : ℝ) * t ^ (i : ℕ) * (-r) ^ (m - i) *\n        r ^ (j : ℕ) * t ^ (n - j) *\n        Real.sqrt ((i + j : ℕ).factorial : ℝ) *\n        Real.sqrt ((m - i + (n - j) : ℕ).factorial : ℝ) /\n        (Real.sqrt (m.factorial : ℝ) * Real.sqrt (n.factorial : ℝ))) : ℂ) •\n      FockAttenuator.fockPair (i + j) (m - i + (n - j))\n\n/-- The action on every occupation pair characterizes the beam splitter on the full space. -/\ndef FockAttenuator.IsBeamSplitter (η : ℝ)\n    (U : FockAttenuator.TwoModeSpace ≃ₗᵢ[ℂ] FockAttenuator.TwoModeSpace) : Prop :=\n  ∀ m n : ℕ, U (FockAttenuator.fockPair m n) =\n    FockAttenuator.fockExpansion (Real.sqrt η) (Real.sqrt (1 - η)) m n\n\ndef FockAttenuator.IsDensity (ρ : FockAttenuator.Operator) : Prop :=\n  ρ.IsPositive ∧\n    HasSum (fun n => (inner ℂ (FockAttenuator.fock n) (ρ (FockAttenuator.fock n))).re) 1\n\nnoncomputable def FockAttenuator.coherentCoeff (α : ℂ) (n : ℕ) : ℂ :=\n  (Real.exp (-‖α‖ ^ 2 / 2) : ℂ) * α ^ n / (Real.sqrt (n.factorial : ℝ) : ℂ)\n\nnoncomputable def FockAttenuator.coherent (α : ℂ) : FockAttenuator.FockSpace := by\n  have hnorm (n : ℕ) :\n      ‖FockAttenuator.coherentCoeff α n‖ ^ 2 =\n        Real.exp (-‖α‖ ^ 2 / 2) ^ 2 * (‖α‖ ^ 2) ^ n / (n.factorial : ℝ) := by\n    rw [FockAttenuator.coherentCoeff, norm_div, norm_mul, norm_pow]\n    simp only [Complex.norm_real, Real.norm_eq_abs, Real.abs_exp,\n      abs_of_nonneg (Real.sqrt_nonneg _), div_pow, mul_pow,\n      Real.sq_sqrt (Nat.cast_nonneg n.factorial), pow_right_comm ‖α‖ n 2]\n  have hseries : HasSum (fun n : ℕ => (‖α‖ ^ 2) ^ n / (n.factorial : ℝ))\n      (Real.exp (‖α‖ ^ 2)) := by\n    simpa only [Real.exp_eq_exp_ℝ] using (NormedSpace.expSeries_div_hasSum_exp (‖α‖ ^ 2))\n  have hs := hseries.mul_left (Real.exp (-‖α‖ ^ 2 / 2) ^ 2)\n  have he : Real.exp (-‖α‖ ^ 2 / 2) ^ 2 * Real.exp (‖α‖ ^ 2) = 1 := by\n    rw [sq, ← Real.exp_add, ← Real.exp_add]\n    ring_nf\n    exact Real.exp_zero\n  have hsum : HasSum (fun n : ℕ => ‖FockAttenuator.coherentCoeff α n‖ ^ 2) 1 := by\n    have hs' : HasSum (fun n : ℕ => ‖FockAttenuator.coherentCoeff α n‖ ^ 2)\n        (Real.exp (-‖α‖ ^ 2 / 2) ^ 2 * Real.exp (‖α‖ ^ 2)) :=\n      HasSum.congr_fun hs (fun n => by rw [hnorm]; ring)\n    rwa [he] at hs'\n  exact ⟨FockAttenuator.coherentCoeff α, memℓp_gen (by\n    simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using hsum.summable)⟩\n\nnoncomputable def FockAttenuator.coherentOperator (α : ℂ) : FockAttenuator.Operator :=\n  InnerProductSpace.rankOne ℂ (FockAttenuator.coherent α) (FockAttenuator.coherent α)\n\n/-- Pure Fock environment output via square root columns and the partial trace over the environment. -/\nnoncomputable def FockAttenuator.output\n    (U : FockAttenuator.TwoModeSpace ≃ₗᵢ[ℂ] FockAttenuator.TwoModeSpace)\n    (n : ℕ) (ρ : FockAttenuator.Operator) : FockAttenuator.Operator := by\n  letI : Nontrivial (lp (fun _ : ℕ => ℂ) 2) := ⟨⟨lp.single 2 0 1, 0, by\n    intro h\n    have hc := congrArg (fun v : lp (fun _ : ℕ => ℂ) 2 => v 0) h\n    simpa [lp.single_apply] using hc⟩⟩\n  letI : IsometricContinuousFunctionalCalculus ℝ\n      ((lp (fun _ : ℕ => ℂ) 2) →L[ℂ] (lp (fun _ : ℕ => ℂ) 2)) IsSelfAdjoint :=\n    IsSelfAdjoint.instIsometricContinuousFunctionalCalculus\n  -- Use the restriction of the complex scalar action required by the real CFC.\n  letI : Module ℝ FockAttenuator.Operator :=\n    Module.complexToReal FockAttenuator.Operator\n  letI := IsScalarTower.complexToReal\n    (M := FockAttenuator.Operator) (E := FockAttenuator.Operator)\n  letI := SMulCommClass.complexToReal\n    (M := FockAttenuator.Operator) (E := FockAttenuator.Operator)\n  letI : NonUnitalIsometricContinuousFunctionalCalculus ℝ\n      ((lp (fun _ : ℕ => ℂ) 2) →L[ℂ] (lp (fun _ : ℕ => ℂ) 2)) IsSelfAdjoint :=\n    IsSelfAdjoint.instNonUnitalIsometricContinuousFunctionalCalculus\n  let outputColumn (q : ℕ × ℕ) : FockAttenuator.FockSpace :=\n    (U (FockAttenuator.tensor (CFC.sqrt ρ (FockAttenuator.fock q.1))\n      (FockAttenuator.fock n))) q.2\n  exact ∑' q, InnerProductSpace.rankOne ℂ (outputColumn q) (outputColumn q)\n\n/-- Extended output entropy as the infimum of diagonal entropies over complete orthonormal bases. -/\nnoncomputable def FockAttenuator.entropy (T : FockAttenuator.Operator) : ℝ≥0∞ :=\n  ⨅ b : HilbertBasis ℕ ℂ FockAttenuator.FockSpace,\n    ∑' n : ℕ, ENNReal.ofReal (Real.negMulLog ((inner ℂ (b n) (T (b n))).re))\n\n/-- Conjecture One of Van Herstraeten, Guha and Cerf for pure Fock environments. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (η : ℝ) (_ : η ∈ Set.Icc (0 : ℝ) 1),\n    ∃ U : FockAttenuator.TwoModeSpace ≃ₗᵢ[ℂ] FockAttenuator.TwoModeSpace,\n      FockAttenuator.IsBeamSplitter η U ∧\n        ∀ n : ℕ, ∃ α : ℂ,\n          ∀ ρ : FockAttenuator.Operator, FockAttenuator.IsDensity ρ →\n            FockAttenuator.entropy\n                (FockAttenuator.output U n (FockAttenuator.coherentOperator α)) ≤\n              FockAttenuator.entropy (FockAttenuator.output U n ρ)\n",
+    "state": "preparing",
+    "target_digest": "0a36ee68374c4154c08b585a459c47da5ef1913c27d3a3dc843b8ffd81c71988"
+  },
+  "target_id": "proposition"
+}

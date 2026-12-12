@@ -24,6 +24,30 @@
           "value": "若相干输入达到这类玻色信道的最小输出熵，便可由真空输出计算该最小值，进而定出论文中纯光子数态环境下的容量上下界之差。"
         }
       },
+      "review": {
+        "boundary_cases": "At zero transmission every output is the pure environment. At full transmission coherent inputs are pure outputs. The source also settles the vacuum environment case for every transmittance.",
+        "correspondence": {
+          "conclusion": "For each channel there exists a complex coherent amplitude whose output entropy is at most the output entropy of each density input.",
+          "correspondence": "The frozen occupation action fixes the physical beam splitter. The square root column sum constructs the partial trace, and the complete basis infimum gives the spectral entropy on density outputs.",
+          "definitions": "Use the full one mode Fock space, the two mode beam splitter in Figure Two, the pure environment channel in Equation Forty-Five, normalized coherent projectors, and extended von Neumann entropy.",
+          "hypotheses": "Transmittance ranges over the closed unit interval. The environment is the pure number state of any nonnegative occupation. Competitors are all positive trace class inputs of trace one.",
+          "reviewer": "site-review-WCIBXakp1q3fuH6GoD5wmhGTZC0fwsMhdQqvKWzsU4o",
+          "scope": "The claim covers pure Fock environments on the completed space, including vacuum and the interval endpoints. The appendix cutoff applies to the numerical experiment. The mixed environment refutation answers Conjecture Two.",
+          "source_statement": "Conjecture One on page eleven of the second arXiv version asks whether coherent states attain minimum output entropy for every Fock attenuator."
+        },
+        "dependencies": "The source correspondence uses Figure Two and Equations Twenty, Forty-Four and Forty-Five, the trace description for positive operators, and the spectral and basis identities for entropy. Target elaboration is assigned to the server and topic CI.",
+        "domains": "The indices are natural numbers including zero. Transmittance is real, amplitudes are complex, and the input operators act on the full complex square summable number space.",
+        "evidence": {
+          "audit_sha256": "28eb2c43cd37f4540bd3c33a287e8f870cf9bf15835527e68affc725bae15fa0",
+          "owner_pull_request": 1,
+          "proposal_sha256": "a0989f3b0ebced6f930f9c4973c4e84233c17c38abff39e4372e7577fc9ad5b0"
+        },
+        "nonvacuity": "The two mode rotation has a unitary action on Fock space, vacuum supplies an admissible input, and the chosen coherent projector is an admissible state that can attain the asserted bound.",
+        "preparer": "site-publication-a6910157231833bc6280104cc84b3ce8a6638128",
+        "reviewer": "site-review-WCIBXakp1q3fuH6GoD5wmhGTZC0fwsMhdQqvKWzsU4o",
+        "source_sha256": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0",
+        "target_digest": "0a36ee68374c4154c08b585a459c47da5ef1913c27d3a3dc843b8ffd81c71988"
+      },
       "source": {
         "authors": [
           "Zacharie Van Herstraeten",
@@ -36,7 +60,7 @@
         "revision": "a6910157231833bc6280104cc84b3ce8a6638128",
         "sha256": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "0a36ee68374c4154c08b585a459c47da5ef1913c27d3a3dc843b8ffd81c71988"
     }
   }

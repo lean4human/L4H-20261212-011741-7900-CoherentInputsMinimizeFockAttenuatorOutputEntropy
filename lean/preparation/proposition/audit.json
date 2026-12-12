@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "The transmittance endpoints and the zero photon number are included. At full transmission the channel keeps the signal, while at zero transmission it emits the environment state.",
+      "clause": "channel-parameters",
+      "conclusion": "The quantifier order requires one minimizing coherent input for each transmittance and each fixed pure environment occupation.",
+      "definitions": "The auxiliary unitary witness is a complex linear isometric equivalence on the complete two mode space. Its action on every pair of occupation vectors fixes the full operator.",
+      "dependencies": "Equation Twenty and Figure Two specify the attenuator and its rotation. The target imports Mathlib and states the occupation action explicitly.",
+      "hypotheses": "The transmittance interval is the premise of the source beam splitter. The environment is a single number state and the competing input satisfies the density condition.",
+      "nonvacuity": "The standard second quantization of the two mode rotation supplies the unitary witness. Uniqueness follows from the dense span of occupation pairs, so placing the witness before the environment index is faithful.",
+      "quantifiers": "The transmittance is universally quantified as a real number in the closed unit interval, and the environment occupation ranges over all natural numbers. The coherent amplitude is chosen for each channel before the universal quantifier over inputs.",
+      "scope_and_credit": "Van Herstraeten, Guha, and Cerf pose this universal pure environment statement on page eleven as Conjecture One.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The square root coefficients apply at zero and full transmission. The finite occupation expansion applies to each basis vector pair in the full space.",
+      "clause": "beam-splitter-and-fock-space",
+      "conclusion": "The specified basis action determines the physical beam splitter on the whole space by continuity and the dense span of the number basis.",
+      "definitions": "The target uses complex square summable sequences and unit occupation vectors. The binomial coefficients and factorial normalization expand the rotated creation operators in Figure Two.",
+      "dependencies": "Figure Two gives the real rotation, and Equation Forty-Five inserts its unitary into the attenuator. The target represents the environment by the outer coordinate.",
+      "hypotheses": "The real rotation coefficients are the square roots of the transmittance and its complement. The minus sign is on the contribution from the signal input to the second output mode.",
+      "nonvacuity": "The unitary rotation on the one particle two mode space acts unitarily on each symmetric tensor power and on their Hilbert direct sum. The number basis fixes its normalization.",
+      "quantifiers": "The beam splitter equation holds on every pair of natural occupation indices, on a single complete two mode space for the given transmittance.",
+      "scope_and_credit": "The source channel uses the signal and environment modes of the input separately. The transformation applies to every occupation pair.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Rank one and arbitrary rank, including infinite rank, are allowed. Infinite occupation support and infinite input entropy are also permitted.",
+      "clause": "density-domain",
+      "conclusion": "The Lean premise is the density operator domain used for the entropy comparison and includes every positive trace class input of trace one.",
+      "definitions": "For a positive bounded operator, the sum of its diagonal in a complete orthonormal basis is finite exactly when it is trace class, and that sum equals its trace.",
+      "dependencies": "The mathematical correspondence uses the trace characterization of positive operators in a complete orthonormal basis.",
+      "hypotheses": "The diagonal terms of a positive operator are real and nonnegative. Their real parts have unconditional sum one in the number basis.",
+      "nonvacuity": "The vacuum projector is a positive trace one example. The class also includes non-diagonal superpositions and general mixtures.",
+      "quantifiers": "The target compares against every bounded operator on the full complex Fock space that satisfies positivity and the trace normalization.",
+      "scope_and_credit": "Equation Twenty and Conjecture One concern the output entropy of the channel on input states. The energy budget elsewhere in the paper belongs to its capacity problem.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Square root columns exist for singular and infinite rank density inputs. Summability holds in these cases by the trace one identity.",
+      "clause": "pure-environment-partial-trace",
+      "conclusion": "The sum of the positive rank one operators is the partial trace of the beam splitter conjugate of the input tensored with the pure environment projector.",
+      "definitions": "Each vector in the sum comes from a column of the positive square root of the input, tensored with the environmental number vector, transformed by the unitary and resolved on the discarded mode.",
+      "dependencies": "This realization uses the positive square root, the number basis in both modes, and absolute convergence of the rank one sum in trace norm.",
+      "hypotheses": "The input is positive and trace one and the beam splitter is unitary. Parseval gives sum one for the squared norms of all output columns.",
+      "nonvacuity": "The column norm square sum supplies absolute convergence, and the trace of the positive output is one, including at either transmittance endpoint.",
+      "quantifiers": "A natural occupation fixes the environment for both entropy evaluations. Both indices in the channel sum run over every natural number.",
+      "scope_and_credit": "Equation Forty-Five defines this channel with one fixed pure environment. The probability mixtures described later in the paper belong to Conjecture Two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At zero amplitude the vector is the vacuum. General nonzero amplitudes are allowed to have infinitely many nonzero number coefficients.",
+      "clause": "coherent-input",
+      "conclusion": "The frozen Lean coherent operator therefore denotes the coherent input density operator in the manuscript and the conjecture.",
+      "definitions": "The coefficient consists of the exponential of minus half the squared amplitude norm times the amplitude to the occupation power, divided by the square root of the occupation factorial.",
+      "dependencies": "The coefficient construction uses the exponential series. Equation Forty-Four identifies unitary output displacement and hence equal output entropy for every coherent amplitude.",
+      "hypotheses": "The squared coefficient sum is one by the exponential series. The coherent input is the rank one projector of the resulting unit vector.",
+      "nonvacuity": "The normalized coherent series defines a density input for every complex amplitude, including the vacuum used in the paper.",
+      "quantifiers": "The amplitude ranges over all complex numbers and the coefficient series covers all nonnegative occupation indices.",
+      "scope_and_credit": "The source authors conjecture coherent attainment and discuss ties. The target allows additional minimizing inputs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Zero eigenvalues contribute zero. The extended nonnegative real codomain also retains infinite von Neumann entropy.",
+      "clause": "extended-output-entropy",
+      "conclusion": "A complete eigenbasis, including the null space, attains the infimum. For any other complete basis, Jensen’s inequality and the column and row sums of the overlaps give an entropy at least as large.",
+      "definitions": "On a positive trace class output of trace one, the diagonal probabilities in an arbitrary basis are the eigenvalues averaged by squared basis overlaps. Concavity of the negative logarithmic product gives the spectral entropy as the infimum of those diagonal entropies.",
+      "dependencies": "The correspondence uses the spectral theorem for positive compact operators, Parseval, Jensen’s inequality, and interchange of nonnegative sums. This is mathematical source correspondence checked by inspection.",
+      "hypotheses": "Positivity and trace one put each diagonal probability in the closed unit interval. The sums consist of nonnegative terms and allow infinite values.",
+      "nonvacuity": "Trace class positivity supplies a complete eigenbasis on the separable space, so the infimum includes the basis attaining the spectral entropy.",
+      "quantifiers": "The infimum in Lean ranges over all complete countably indexed orthonormal bases of the one mode space. Each complete basis contributes a full series.",
+      "scope_and_credit": "The paper invokes von Neumann entropy and compares output eigenvalues. The basis infimum represents that quantity on the output densities in the question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Ties are allowed. The source computes a tie between vacuum and one photon inputs at the balanced one photon setting and proves attainment for a vacuum environment.",
+      "clause": "minimum-output-inequality",
+      "conclusion": "The direction is less than or equal to, so the coherent state attains a global minimum. Unitary displacement covariance makes the existence formulation equivalent to vacuum or every coherent amplitude attaining it.",
+      "definitions": "Both sides use the same beam splitter, pure environment and entropy functional. The left side applies them to the coherent state.",
+      "dependencies": "The channel is specified by Equation Forty-Five. Equation Forty-Four gives entropy invariance for coherent displacements, with no need to impose a separate mean constraint on the input.",
+      "hypotheses": "The competitor is any positive trace one density operator on the complete Fock space, with no restriction on its number support or energy.",
+      "nonvacuity": "The left side is itself an allowed density input, so the lower bound is attained by the very state that supplies it.",
+      "quantifiers": "For each transmittance and each pure environment occupation the same chosen amplitude is compared with every density operator.",
+      "scope_and_credit": "This is the authors’ Conjecture One. The fixed Trureturing refutation of Conjecture Two uses a mixed environment and supplies no pure number state witness.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a0989f3b0ebced6f930f9c4973c4e84233c17c38abff39e4372e7577fc9ad5b0",
+  "repository": "lean4human/L4H-20261212-011741-7900-CoherentInputsMinimizeFockAttenuatorOutputEntropy",
+  "reviewer_operation": "site-review-WCIBXakp1q3fuH6GoD5wmhGTZC0fwsMhdQqvKWzsU4o",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Page eleven states the full pure environment conjecture and defines its channel in Equation Forty-Five. Equation Twenty supplies the closed transmittance range, Figure Two fixes the unitary rotation, and Equation Forty-Four explains why existence of a coherent minimizer represents the source phrase about coherent states. The frozen manuscript and target cover the environment, input domain, coherent normalization, partial trace, extended entropy and attained inequality. The capacity budget and the numerical cutoff have their own uses in the paper.",
+  "source_digest": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0",
+  "target_id": "proposition"
+}

@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261212-011741-7900-CoherentInputsMinimizeFockAttenuatorOutputEntropy",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every transmittance $\\eta\\in[0,1]$ and every photon number $n\\in\\mathbb{N}_0$, does there exist a coherent amplitude $\\alpha\\in\\mathbb{C}$ such that the coherent input $|\\alpha\\rangle\\langle\\alpha|$ attains the minimum output von Neumann entropy of the Fock attenuator $\\mathcal{M}_{\\eta,n}$? The same amplitude must satisfy the inequality below for every density operator $\\rho$ on the full single-mode Fock space.\n\n$$S\\!\\left(\\mathcal{M}_{\\eta,n}(|\\alpha\\rangle\\langle\\alpha|)\\right)\\le S\\!\\left(\\mathcal{M}_{\\eta,n}(\\rho)\\right).$$",
+          "title": "Van Herstraeten–Guha–Cerf Conjecture One on coherent minimizers for Fock attenuators",
+          "value": "If coherent inputs minimize the output entropy for these bosonic channels, the minimum can be computed from the vacuum output. This determines the width of the paper’s capacity bounds for pure number-state environments."
+        },
+        "zh": {
+          "statement": "对每个透射率 $\\eta\\in[0,1]$ 和每个光子数 $n\\in\\mathbb{N}_0$，是否存在一个相干振幅 $\\alpha\\in\\mathbb{C}$，使相干输入 $|\\alpha\\rangle\\langle\\alpha|$ 达到 Fock 衰减器 $\\mathcal{M}_{\\eta,n}$ 的最小输出冯诺依曼熵？同一个振幅须对完整单模 Fock 空间上的每个密度算符 $\\rho$ 满足下列不等式。\n\n$$S\\!\\left(\\mathcal{M}_{\\eta,n}(|\\alpha\\rangle\\langle\\alpha|)\\right)\\le S\\!\\left(\\mathcal{M}_{\\eta,n}(\\rho)\\right).$$",
+          "title": "Van Herstraeten–Guha–Cerf 关于 Fock 衰减器最小输出熵的猜想一",
+          "value": "若相干输入达到这类玻色信道的最小输出熵，便可由真空输出计算该最小值，进而定出论文中纯光子数态环境下的容量上下界之差。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Zacharie Van Herstraeten",
+          "Saikat Guha",
+          "Nicolas J. Cerf"
+        ],
+        "locator": "Section Four, subsection B, Conjecture One, page eleven. Equation Forty-Five defines the channel.",
+        "path": "README.md",
+        "prior_credit": "Zacharie Van Herstraeten, Saikat Guha, and Nicolas J. Cerf posed the conjecture and reported numerical evidence. They established the vacuum-environment case and computed equal output entropies for vacuum and one-photon inputs at the balanced one-photon setting.",
+        "revision": "a6910157231833bc6280104cc84b3ce8a6638128",
+        "sha256": "e63139298d4c75c3d0525978e3f225d78a403be097c5253c7d08b81da9d05cd0"
+      },
+      "state": "preparing",
+      "target_digest": "0a36ee68374c4154c08b585a459c47da5ef1913c27d3a3dc843b8ffd81c71988"
+    }
+  }
 }
